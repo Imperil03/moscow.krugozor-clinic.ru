@@ -23,6 +23,9 @@
  }));
  function adaptMonthlyRankings(rankings) {
   const {context,dates,rows}=rankings;
+  const allQueries=rankings.cohorts?.find(cohort=>cohort.id==='all');
+  const included=allQueries ? new Set(allQueries.keywordIds) : null;
+  const reportRows=included ? rows.filter(row=>included.has(row[0])) : rows;
   function rowAtDate([id,query,direction,yandex,google],index) {
    if(!rankings.observations) return {id,query,direction,yandex:yandex[index],google:google[index]};
    const result={id,query,direction,observations:{}};
@@ -38,7 +41,7 @@
    engines:Object.fromEntries(['yandex','google'].map((engine, searcher)=>[
     engine,{...context,searcher,checkedAt:dates[engine][index]}
    ])),
-   rows:rows.map(row=>rowAtDate(row,index))
+   rows:reportRows.map(row=>rowAtDate(row,index))
   });
   return {start:slice(0),before:slice(1),after:slice(2),cohorts:rankings.cohorts,defaultCohort:rankings.defaultCohort};
  }

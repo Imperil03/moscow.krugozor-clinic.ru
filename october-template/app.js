@@ -330,7 +330,8 @@
     }).join('')).join('')}</tr>`).join('');
     $('positions-wrap').hidden = filtered.length === 0; $('query-empty').hidden = filtered.length !== 0;
     const scopeSize = cohort?.workMonth ? cohort.keywordIds.length : allRows.length;
-    const scopeLabel = cohort?.workMonth ? `в подборке месяца — ${number(scopeSize)}` : `всего ${allRows.length} запросов`;
+    const overallLabel = report.resultLayout === 'monthly' ? `во всей подборке — ${number(allRows.length)}` : `всего ${allRows.length} запросов`;
+    const scopeLabel = cohort?.workMonth ? `в подборке месяца — ${number(scopeSize)}` : overallLabel;
     $('query-count').textContent = `Показано: ${visible.length} из ${filtered.length}${filtered.length === scopeSize ? '' : ' · ' + scopeLabel}`;
     $('show-more').hidden = state.limit >= filtered.length;
   }
