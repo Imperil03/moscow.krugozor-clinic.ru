@@ -109,7 +109,10 @@
   function visibilityHTML() {
     const stats = view.stats;
     const total = stats.yandex.total;
-    const population = report.rankings.defaultCohort && total !== view.rows.length ? number(total) + ' из ' + number(view.rows.length) : number(total);
+    const cohort = report.rankings.cohorts?.find(item => item.id === state.filters.cohort);
+    const scopeSize = cohort?.workMonth ? cohort.keywordIds.length : view.rows.length;
+    const population = report.rankings.defaultCohort && total !== scopeSize ? number(total) + ' из ' + number(scopeSize) : number(total);
+    const caption = cohort?.summaryLabel || (stats.yandex.comparable ? 'Запросов в сравнении' : 'Запросов в выборке');
     const engines = M.ENGINES.map(engine => {
       const name = engine === 'yandex' ? 'Яндекс' : 'Google';
       const metrics = [10,3].map(top => {
@@ -122,7 +125,7 @@
       }).join('');
       return `<section class="visibility-engine visibility-${engine}" aria-labelledby="visibility-${engine}"><h4 id="visibility-${engine}">${name}</h4><table class="visibility-metrics"><thead><tr><th scope="col"><span class="sr-only">Позиции</span></th><th scope="col">Было</th><th scope="col">Стало</th><th scope="col">Разница</th></tr></thead><tbody>${metrics}</tbody></table></section>`;
     }).join('');
-    return `<section class="visibility-summary surface" aria-labelledby="visibility-heading"><div class="visibility-heading"><h3 id="visibility-heading">Запросы в топе</h3><p>${stats.yandex.comparable ? 'Запросов в сравнении' : 'Запросов в выборке'} — ${population}</p></div><div class="visibility-engines">${engines}</div></section>`;
+    return `<section class="visibility-summary surface" aria-labelledby="visibility-heading"><div class="visibility-heading"><h3 id="visibility-heading">Запросы в топе</h3><p>${esc(caption)} — ${population}</p></div><div class="visibility-engines">${engines}</div></section>`;
   }
   function rankCharts() {
     const archive = report.archive;
@@ -296,9 +299,10 @@
       updateSortHeaders();
     }
     const visible = filtered.slice(0,state.limit);
+    const cohort = report.rankings?.cohorts?.find(item => item.id === state.filters.cohort);
     const hint = $('cohort-note');
     if (hint) {
-      const note = report.rankings.cohorts.find(item=>item.id===state.filters.cohort)?.note || '';
+      const note = cohort?.note || '';
       hint.textContent = note;
       hint.hidden = !note;
       if (note) $('cohort-filter').setAttribute('aria-describedby',hint.id);
@@ -325,7 +329,10 @@
       return `<td headers="query-${rowIndex} engine-${engine} rank-${engine}-${column.key}" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}">${rankCell(value,!!archive,row[engine].observations?.[column.role])}${movement}</td>`;
     }).join('')).join('')}</tr>`).join('');
     $('positions-wrap').hidden = filtered.length === 0; $('query-empty').hidden = filtered.length !== 0;
-    $('query-count').textContent = `Показано: ${visible.length} из ${filtered.length}${filtered.length === allRows.length ? '' : ` · всего ${allRows.length} запросов`}`; $('show-more').hidden = state.limit >= filtered.length;
+    const scopeSize = cohort?.workMonth ? cohort.keywordIds.length : allRows.length;
+    const scopeLabel = cohort?.workMonth ? `в подборке месяца — ${number(scopeSize)}` : `всего ${allRows.length} запросов`;
+    $('query-count').textContent = `Показано: ${visible.length} из ${filtered.length}${filtered.length === scopeSize ? '' : ' · ' + scopeLabel}`;
+    $('show-more').hidden = state.limit >= filtered.length;
   }
   function resultsHTML() {
     view = M.rankingsView(report.rankings);
