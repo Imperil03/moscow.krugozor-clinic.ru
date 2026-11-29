@@ -12,6 +12,7 @@
   const snapshotDate = (snapshot, engine) => snapshot?.engines?.[engine]?.checkedAt || snapshot?.date;
   const icon = (name, cls = '') => `<svg class="${cls}" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24">${{
     arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>', chevron:'<path d="m9 5 7 7-7 7"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>',
     external:'<path d="M7 17 17 7M7 7h10v10"/>', work:'<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 6h6m-6 5h6"/>',
     chart:'<path d="M4 3v17h17M9 15v-4m5 4V6m5 9V9"/>', up:'<path d="M12 20V4m-6 6 6-6 6 6"/>', down:'<path d="M12 4v16m-6-6 6 6 6-6"/>'
   }[name] || ''}</svg>`;
@@ -27,7 +28,14 @@
   const queryOrder = new Intl.Collator('ru', {numeric:true});
   const state = {month:M.defaultMonth(data),tab:'results',detail:null,filters:filtersForMonth(M.defaultMonth(data)),limit:25,engine:'yandex',rankDescending:false};
   let view = null, report = null, positionColumns = null, renderedMonth = null, currentDetail = null, lastOpener = null;
-  const linkHTML = item => M.safeHref(item.url) ? `<a href="${esc(M.safeHref(item.url))}" target="_blank" rel="noopener noreferrer">${esc(item.label || item.url)}${icon('external')}</a>` : esc(item.label || 'Ссылка недоступна');
+  function linkHTML(item) {
+    const href = M.safeHref(item.url);
+    if (!href) return esc(item.label || 'Ссылка недоступна');
+    if (item.download && href.startsWith('evidence/')) {
+      return `<a href="${esc(href)}" download="${esc(item.download)}">${esc(item.label || item.download)}${icon('download')}</a>`;
+    }
+    return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(item.label || href)}${icon('external')}</a>`;
+  }
   const imageViewer = document.createElement('dialog');
   imageViewer.id = 'evidence-image-dialog';
   imageViewer.className = 'moscow-image-viewer';
@@ -369,8 +377,9 @@
   }
   function tableHTML(item, emphasize = false) {
     const isUrlMap = item.rows.length > 0 && item.rows.every(row => row.length === 3 && [row[1],row[2]].every(value => typeof value === 'string' && value.startsWith('/')));
+    const mobileClass = ['figures', 'details'].includes(item.mobileLayout) ? ' work-evidence-table work-evidence-' + item.mobileLayout : '';
     const content = emphasize ? strongHTML : esc;
-    return `<div class="table-scroll" role="region" aria-label="${esc(item.label)}"${isUrlMap ? '' : ' tabindex="0"'}><table class="evidence-table${isUrlMap ? ' evidence-url-map' : ''}" role="table"><thead role="rowgroup"><tr role="row">${item.columns.map(c => `<th scope="col" role="columnheader">${content(c)}</th>`).join('')}</tr></thead><tbody role="rowgroup">${item.rows.map(row => `<tr role="row">${item.columns.map((column,i) => `<td data-label="${esc(column)}" role="cell">${isUrlMap && i > 0 ? content(row[i]).replaceAll('/','/<wbr>').replaceAll('-','-<wbr>') : content(row[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `<div class="table-scroll" role="region" aria-label="${esc(item.label)}"${isUrlMap ? '' : ' tabindex="0"'}><table class="evidence-table${isUrlMap ? ' evidence-url-map' : ''}${mobileClass}" role="table"><thead role="rowgroup"><tr role="row">${item.columns.map(c => `<th scope="col" role="columnheader">${content(c)}</th>`).join('')}</tr></thead><tbody role="rowgroup">${item.rows.map(row => `<tr role="row">${item.columns.map((column,i) => `<td data-label="${esc(column)}" role="cell">${isUrlMap && i > 0 ? content(row[i]).replaceAll('/','/<wbr>').replaceAll('-','-<wbr>') : content(row[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function evidenceHTML(item) {
     if (item.type === 'image' && M.safeImageHref(item.url)) return `<figure class="evidence-block comparison-screenshot"><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(item.url)}" alt="${esc(item.alt || item.label)}" loading="eager" decoding="async"></a>${item.caption ? `<figcaption>${esc(item.caption)}</figcaption>` : ''}</figure>`;
@@ -384,8 +393,13 @@
     if (item.type === 'table') body = tableHTML(item);
     return `<details class="evidence-block"${hasImages || item.type === 'table' ? ' open' : ''}><summary>${esc(item.label)}</summary><div class="evidence-content">${body}${item.links?.length ? `<ul class="detail-links">${item.links.map(l=>`<li>${linkHTML(l)}</li>`).join('')}</ul>` : ''}</div></details>`;
   }
+  function codeComparisonHTML(example) {
+    if (!example) return '';
+    const side = (label, code) => `<figure><figcaption>${label}</figcaption><pre><code>${esc(code)}</code></pre></figure>`;
+    return `<div class="work-code-comparison">${side('Было', example.before)}${side('Стало', example.after)}</div>`;
+  }
   function sectionHTML(section) {
-    return `<section class="detail-section">${section.title?.trim() ? `<h3>${esc(section.title)}</h3>` : ''}${detailParagraphsHTML(section.text)}${section.bullets?.length ? `<ul>${section.bullets.map(b => `<li>${strongHTML(b)}</li>`).join('')}</ul>` : ''}${section.table ? tableHTML({...section.table,label:section.table.label || section.title || 'Таблица'},true) : ''}${detailParagraphsHTML(section.afterText)}${section.links?.length ? `<ul class="detail-links">${section.links.map(l => `<li>${linkHTML(l)}</li>`).join('')}</ul>` : ''}</section>`;
+    return `<section class="detail-section">${section.title?.trim() ? `<h3>${esc(section.title)}</h3>` : ''}${section.attachments?.length ? `<ul class="detail-links work-attachments">${section.attachments.map(file => `<li>${linkHTML(file)}</li>`).join('')}</ul>` : ''}${detailParagraphsHTML(section.text)}${codeComparisonHTML(section.codeComparison)}${section.bullets?.length ? `<ul>${section.bullets.map(b => `<li>${strongHTML(b)}</li>`).join('')}</ul>` : ''}${section.table ? tableHTML({...section.table,label:section.table.label || section.title || 'Таблица'},true) : ''}${detailParagraphsHTML(section.afterText)}${section.links?.length ? `<ul class="detail-links">${section.links.map(l => `<li>${linkHTML(l)}</li>`).join('')}</ul>` : ''}</section>`;
   }
   function renderDetail() {
     const work = state.tab === 'works' && hasWorkDetails(state.month) && report.works.find(w => w.id === state.detail);

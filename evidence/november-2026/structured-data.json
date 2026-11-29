@@ -1,0 +1,173 @@
+{
+  "date": "2026-11-24",
+  "description": "Фрагменты публичных страниц московского сайта, сохранённые до и после обновления. Включены узлы, относящиеся к примерам в отчёте.",
+  "pages": [
+    {
+      "url": "https://moscow.krugozor-clinic.ru/uslugi/oftalmoskopiya/",
+      "before": {
+        "headingHTML": "<h1 class=\"sd-first__title title\">Офтальмоскопия - осмотр глазного дна</h1>",
+        "service": []
+      },
+      "after": {
+        "headingHTML": "<h1 class=\"sd-first__title title\">Офтальмоскопия - осмотр глазного дна</h1>",
+        "service": [
+          {
+            "@type": "Service",
+            "@id": "https://moscow.krugozor-clinic.ru/uslugi/oftalmoskopiya/#service",
+            "url": "https://moscow.krugozor-clinic.ru/uslugi/oftalmoskopiya/",
+            "name": "Офтальмоскопия",
+            "provider": {
+              "@id": "https://moscow.krugozor-clinic.ru/#clinic"
+            },
+            "areaServed": {
+              "@type": "City",
+              "name": "Москва"
+            },
+            "description": "Осмотр глазного дна (или офтальмоскопия) – специальный метод исследования, который позволяет врачу детально изучить состояние зрительного нерва, сетчатой и сосудистой оболочек глазного яблока."
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://moscow.krugozor-clinic.ru/kontakty/",
+      "before": {
+        "organization": [
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://moscow.krugozor-clinic.ru/#clinic",
+            "url": "https://moscow.krugozor-clinic.ru/",
+            "medicalSpecialty": "Optometric",
+            "isAcceptingNewPatients": true,
+            "currenciesAccepted": "RUB",
+            "name": "Кругозор",
+            "logo": "https://moscow.krugozor-clinic.ru/upload/uf/060/b9adsy1ei74c77i6m7pkuzetwxekkwmw.png",
+            "telephone": "+7 (495) 602-05-54",
+            "email": "info@krugozor-moscow.ru",
+            "areaServed": {
+              "@type": "City",
+              "name": "Москва"
+            },
+            "sameAs": [
+              "https://vk.com/krugozor_vision",
+              "https://t.me/s/krugozor_vision",
+              "https://wa.me/79090527846"
+            ]
+          }
+        ],
+        "branches": []
+      },
+      "after": {
+        "organization": [
+          {
+            "@type": "MedicalOrganization",
+            "@id": "https://moscow.krugozor-clinic.ru/#clinic",
+            "url": "https://moscow.krugozor-clinic.ru/",
+            "medicalSpecialty": "https://schema.org/Ophthalmology",
+            "isAcceptingNewPatients": true,
+            "name": "Кругозор",
+            "logo": "https://moscow.krugozor-clinic.ru/upload/uf/060/b9adsy1ei74c77i6m7pkuzetwxekkwmw.png",
+            "telephone": "+7 (495) 602-05-54",
+            "email": "info@krugozor-moscow.ru",
+            "areaServed": {
+              "@type": "City",
+              "name": "Москва"
+            },
+            "sameAs": [
+              "https://vk.com/krugozor_vision",
+              "https://t.me/s/krugozor_vision",
+              "https://wa.me/79090527846"
+            ]
+          }
+        ],
+        "branches": [
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://moscow.krugozor-clinic.ru/kontakty/#clinic-113",
+            "url": "https://moscow.krugozor-clinic.ru/kontakty/",
+            "name": "Клиника на Дегунинской",
+            "parentOrganization": {
+              "@id": "https://moscow.krugozor-clinic.ru/#clinic"
+            },
+            "medicalSpecialty": "https://schema.org/Ophthalmology",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "ул. Дегунинская, д.7, помещ. 1Н",
+              "addressLocality": "Москва",
+              "addressCountry": "RU"
+            },
+            "telephone": "+7 (495) 602-05-54",
+            "email": "info@krugozor-moscow.ru"
+          },
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://moscow.krugozor-clinic.ru/kontakty/#clinic-114",
+            "url": "https://moscow.krugozor-clinic.ru/kontakty/",
+            "name": "Клиника на Люсиновской",
+            "parentOrganization": {
+              "@id": "https://moscow.krugozor-clinic.ru/#clinic"
+            },
+            "medicalSpecialty": "https://schema.org/Ophthalmology",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "ул. Люсиновская, 41., стр.1",
+              "addressLocality": "Москва",
+              "addressCountry": "RU"
+            },
+            "telephone": "+7 (495) 602-05-54",
+            "email": "infolus@krugozor-moscow.ru"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://moscow.krugozor-clinic.ru/blog/angiopatiya-setchatki-glaza-vidy-priznaki-i-metody-lecheniya/",
+      "before": {
+        "editorial": [
+          {
+            "@type": "Article",
+            "@id": "https://moscow.krugozor-clinic.ru/blog/angiopatiya-setchatki-glaza-vidy-priznaki-i-metody-lecheniya/#article",
+            "mainEntityOfPage": {
+              "@id": "https://moscow.krugozor-clinic.ru/blog/angiopatiya-setchatki-glaza-vidy-priznaki-i-metody-lecheniya/#webpage"
+            },
+            "publisher": {
+              "@id": "https://moscow.krugozor-clinic.ru/#clinic"
+            },
+            "headline": "Ангиопатия сетчатки глаза: виды, признаки и методы лечения",
+            "datePublished": "2026-06-02",
+            "dateModified": "2026-06-03"
+          }
+        ]
+      },
+      "after": {
+        "editorial": [
+          {
+            "@type": "Article",
+            "@id": "https://moscow.krugozor-clinic.ru/blog/angiopatiya-setchatki-glaza-vidy-priznaki-i-metody-lecheniya/#article",
+            "mainEntityOfPage": {
+              "@id": "https://moscow.krugozor-clinic.ru/blog/angiopatiya-setchatki-glaza-vidy-priznaki-i-metody-lecheniya/#webpage"
+            },
+            "publisher": {
+              "@id": "https://moscow.krugozor-clinic.ru/#clinic"
+            },
+            "headline": "Ангиопатия сетчатки глаза: виды, признаки и методы лечения",
+            "datePublished": "2026-06-02",
+            "dateModified": "2026-06-03"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://moscow.krugozor-clinic.ru/blog/angiopatiya-setchatki-glaza-vidy-priznaki-i-metody-lecheniya/#webpage",
+            "url": "https://moscow.krugozor-clinic.ru/blog/angiopatiya-setchatki-glaza-vidy-priznaki-i-metody-lecheniya/",
+            "mainEntity": {
+              "@id": "https://moscow.krugozor-clinic.ru/blog/angiopatiya-setchatki-glaza-vidy-priznaki-i-metody-lecheniya/#article"
+            },
+            "reviewedBy": {
+              "@type": "Person",
+              "name": "Петрова Оксана Анатольевна",
+              "url": "https://moscow.krugozor-clinic.ru/vrachi/petrova-oksana-anatolevna/"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
