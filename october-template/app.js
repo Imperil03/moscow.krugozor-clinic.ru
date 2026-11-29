@@ -103,16 +103,18 @@
   function engineKpisHTML() {
     return `<div class="engine-kpi-grid">${M.ENGINES.map(engine => `<section class="engine-kpi-card surface engine-${engine}" aria-labelledby="kpi-heading-${engine}"><h3 class="searcher-name" id="kpi-heading-${engine}">${engine === 'yandex' ? 'Яндекс' : 'Google'}</h3><div class="engine-kpi-metrics">${[10,3].map(top => kpiHTML(engine,top)).join('')}</div></section>`).join('')}</div>`;
   }
-  function rankSummaryHTML() {
-    return report.resultLayout === 'monthly' ? visibilityHTML() : engineKpisHTML() + rankCharts();
+  function rankSummaryHTML(selectionSize) {
+    return report.resultLayout === 'monthly' ? visibilityHTML(selectionSize) : engineKpisHTML() + rankCharts();
   }
-  function visibilityHTML() {
+  function visibilityHTML(selectionSize) {
     const stats = view.stats;
     const total = stats.yandex.total;
-    const cohort = report.rankings.cohorts?.find(item => item.id === state.filters.cohort);
-    const scopeSize = cohort?.workMonth ? cohort.keywordIds.length : view.rows.length;
-    const population = report.rankings.defaultCohort && total !== scopeSize ? number(total) + ' из ' + number(scopeSize) : number(total);
-    const caption = cohort?.summaryLabel || (stats.yandex.comparable ? 'Запросов в сравнении' : 'Запросов в выборке');
+    let caption = total ? 'Показаны текущие позиции. Для сравнения за оба месяца пока недостаточно данных.' : 'Нет запросов для сравнения.';
+    if (stats.yandex.comparable) {
+      const periods = [view.before.date,view.after.date].map(date => M.monthLabel(date.slice(0,7),false).toLowerCase());
+      const coverage = total === selectionSize ? number(total) : `${number(total)} из ${number(selectionSize)}`;
+      caption = `Запросов с замерами за ${periods.join(' и ')} — ${coverage}`;
+    }
     const engines = M.ENGINES.map(engine => {
       const name = engine === 'yandex' ? 'Яндекс' : 'Google';
       const metrics = [10,3].map(top => {
@@ -125,7 +127,7 @@
       }).join('');
       return `<section class="visibility-engine visibility-${engine}" aria-labelledby="visibility-${engine}"><h4 id="visibility-${engine}">${name}</h4><table class="visibility-metrics"><thead><tr><th scope="col"><span class="sr-only">Позиции</span></th><th scope="col">Было</th><th scope="col">Стало</th><th scope="col">Разница</th></tr></thead><tbody>${metrics}</tbody></table></section>`;
     }).join('');
-    return `<section class="visibility-summary surface" aria-labelledby="visibility-heading"><div class="visibility-heading"><h3 id="visibility-heading">Запросы в топе</h3><p>${esc(caption)} — ${population}</p></div><div class="visibility-engines">${engines}</div></section>`;
+    return `<section class="visibility-summary surface" aria-labelledby="visibility-heading"><div class="visibility-heading"><h3 id="visibility-heading">Запросы в топе</h3><p>${esc(caption)}</p></div><div class="visibility-engines">${engines}</div></section>`;
   }
   function rankCharts() {
     const archive = report.archive;
@@ -228,6 +230,10 @@
     if (report.rankings?.defaultCohort) return view.rows;
     return report.archive ? report.archive.rows : state.filters.cohort === 'new' ? view.newRows : view.comparisonRows;
   }
+  function summaryPopulation(rows) {
+    if (report.resultLayout === 'monthly' && view) return M.monthlyComparisonPopulation(rows,view.metaMatch);
+    return {rows, comparable:state.filters.cohort !== 'new'};
+  }
   function cohortOptionsHTML(options) {
     const sections = new Map();
     for (const item of options) {
@@ -265,7 +271,7 @@
     positionColumns = Object.fromEntries(M.ENGINES.map(engine => [engine, archive ? archive.dates[engine].map((d,i,dates) => ({...d,key:i,role:i === dates.length - 1 ? 'after' : i === 0 ? 'start' : 'before'})) :
       ['start','before','after'].filter(role => view[role] && (role !== 'start' || snapshotDate(view.start,engine) !== snapshotDate(view.after,engine))).map(role => ({key:role,role,date:snapshotDate(view[role],engine)}))]));
     const counts = Object.fromEntries(M.ENGINES.map(e => [e,positionColumns[e].length]));
-    const selected = M.filterRows(rows,state.filters,report.rankings?.cohorts);
+    const selected = summaryPopulation(M.filterRows(rows,state.filters,report.rankings?.cohorts)).rows;
     const heading = engine => positionColumns[engine].map((column,i) => {
       const share = filteredShare(selected,engine,column.key,!!archive);
       const shareId = `rank-share-${engine}-${column.key}`;
@@ -308,17 +314,15 @@
       if (note) $('cohort-filter').setAttribute('aria-describedby',hint.id);
       else $('cohort-filter').removeAttribute('aria-describedby');
     }
+    const summary = summaryPopulation(filtered);
     if (!archive) {
-      const comparable = report.rankings.defaultCohort
-        ? filtered.every(row=>M.ENGINES.every(engine=>['before','after'].every(role=>['found','not_found'].includes(row[engine].observations[role].status))))
-        : state.filters.cohort !== 'new';
-      view.stats = M.statsForRows(filtered,{comparable});
-      $('ranking-summary').innerHTML = rankSummaryHTML();
+      view.stats = M.statsForRows(summary.rows,{comparable:summary.comparable});
+      $('ranking-summary').innerHTML = rankSummaryHTML(filtered.length);
     }
     for (const engine of M.ENGINES) for (const column of positionColumns[engine]) {
       const element = $(`rank-share-${engine}-${column.key}`);
       if (!element) continue;
-      const share = filteredShare(filtered,engine,column.key,!!archive);
+      const share = filteredShare(summary.rows,engine,column.key,!!archive);
       element.textContent = topShareText(share);
       element.title = topShareLabel(share);
       element.setAttribute('aria-label',topShareLabel(share));
@@ -341,7 +345,7 @@
     let intro = introBody && !report.archive ? `<div class="results-intro">${introBody}</div>` : introBody;
     if (report.conclusions.length) intro += '<p class="archive-conclusion-title">Выводы</p>' + report.conclusions.map(paragraphsHTML).join('');
     const heading = `<div class="results-heading"><h2>Результаты за ${M.monthLabel(state.month).toLowerCase()}</h2>${intro}</div>`;
-    const content = report.archive || view ? `<div id="ranking-summary">${rankSummaryHTML()}</div>` + queryTableHTML() : pendingHTML('results');
+    const content = report.archive || view ? `<div id="ranking-summary">${report.resultLayout === 'monthly' ? '' : rankSummaryHTML()}</div>` + queryTableHTML() : pendingHTML('results');
     return report.resultLayout === 'monthly' ? `<div class="monthly-results">${heading}${trafficHTML(report.traffic)}${content}</div>` : heading + content;
   }
   function worksHTML() {

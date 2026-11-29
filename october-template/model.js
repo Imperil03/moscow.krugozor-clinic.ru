@@ -60,6 +60,13 @@
     return status === 'not_found' && value === null ||
       status === 'found' && Number.isInteger(value) && value > 0;
   }
+  function monthlyComparisonPopulation(rows, settingsMatch) {
+    const current = rows.filter(row => ENGINES.every(engine => completeObservation(row,engine,'after')));
+    const paired = settingsMatch
+      ? current.filter(row => ENGINES.every(engine => completeObservation(row,engine,'before')))
+      : [];
+    return paired.length ? {rows:paired, comparable:true} : {rows:current, comparable:false};
+  }
   function rankingsView(rankings) {
     if (!rankings?.after) return null;
     const {start, before, after} = rankings;
@@ -244,5 +251,5 @@
     }
     return errors;
   }
-  return {ENGINES, months, monthLabel, getReport, defaultMonth, safeHref, safeImageHref, validDate, normalize, rankChange, settingsContext, sameSettings, observation, rankingsView, filterRows, topShare, statsForRows, validateData};
+  return {ENGINES, months, monthLabel, getReport, defaultMonth, safeHref, safeImageHref, validDate, normalize, rankChange, settingsContext, sameSettings, observation, rankingsView, filterRows, monthlyComparisonPopulation, topShare, statsForRows, validateData};
 });
