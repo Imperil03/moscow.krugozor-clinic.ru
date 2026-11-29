@@ -45,7 +45,7 @@
  const monthlyReports=[...new Set(['2026-11',...Object.keys(monthlyResults)])].sort().map(month=>{
   const monthData=monthlyResults[month];
   const results=monthData ? {rankings:adaptMonthlyRankings(monthData.rankings),traffic:monthData.traffic,resultLayout:'monthly'} : {};
-  return {projectId:'moscow',month,status:'in_progress',intro:[],conclusions:[],...results,
+  return {projectId:'moscow',month,status:'in_progress',intro:monthData?.intro || [],conclusions:[],...results,
    works:adaptWorks(month==='2026-11'?N.works:monthData?.works||[])};
  });
  window.REPORT_DATA={project:{id:'moscow',name:'Кругозор',website:'https://moscow.krugozor-clinic.ru/',currentMonth:Object.keys(monthlyResults).sort().at(-1)||'2026-10'},reports:[

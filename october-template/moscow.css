@@ -157,3 +157,54 @@
   .works-group .works-table-compact tr{gap:10px;padding:22px}
   .works-group .works-table-compact .work-open{min-height:36px}
 }
+
+/* November results: notes for saved selections and sorting by the current position. */
+.monthly-results .results-heading .results-intro { max-width: 84ch; }
+.monthly-results .cohort select { padding-inline: 14px 32px; }
+.monthly-results .cohort .select-wrap > svg { right: 9px; width: 16px; }
+@media (min-width: 1001px) {
+  .monthly-results .queries-card .table-filters:has(.cohort) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr);
+  }
+}
+.monthly-results .cohort-note {
+  margin: -8px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.monthly-results .rank-sort-button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.monthly-results .rank-sort-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.monthly-results .rank-sort-button:hover time { text-decoration: underline; text-underline-offset: 3px; }
+.monthly-results .rank-sort-arrows { display: inline-grid; align-self: flex-end; gap: 2px; margin-bottom: .2em; }
+.monthly-results .rank-sort-arrows::before,
+.monthly-results .rank-sort-arrows::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-inline: 3px solid transparent;
+  opacity: .5;
+}
+.monthly-results .rank-sort-arrows::before { border-bottom: 4px solid currentColor; }
+.monthly-results .rank-sort-arrows::after { border-top: 4px solid currentColor; }
+.monthly-results [aria-sort="ascending"] .rank-sort-arrows::before,
+.monthly-results [aria-sort="descending"] .rank-sort-arrows::after { opacity: 1; }
+.monthly-results [aria-sort="ascending"] .rank-sort-arrows::after,
+.monthly-results [aria-sort="descending"] .rank-sort-arrows::before { visibility: hidden; }
