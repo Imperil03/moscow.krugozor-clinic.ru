@@ -359,10 +359,10 @@
   function worksHTML() {
     if (!report.works.length) return pendingHTML('works');
     const details = hasWorkDetails(state.month);
-    if (state.month === '2026-11') {
+    if (['2026-11','2026-12'].includes(state.month)) {
       const groups = [
         {id:'analysis', title:'Аналитика и подготовка'},
-        {id:'content', title:'Новые услуги и статьи'},
+        {id:'content', title:state.month === '2026-12' ? 'Тексты для сайта' : 'Новые услуги и статьи'},
         {id:'site', title:'Улучшения сайта'}
       ];
       const groupHTML = group => {

@@ -45,13 +45,14 @@
   });
   return {start:slice(0),before:slice(1),after:slice(2),cohorts:rankings.cohorts,defaultCohort:rankings.defaultCohort};
  }
- const monthlyReports=[...new Set(['2026-11',...Object.keys(monthlyResults)])].sort().map(month=>{
+ const worksByMonth={'2026-11':N,'2026-12':window.REPORT_DECEMBER_WORKS};
+ const monthlyReports=[...new Set([...Object.keys(worksByMonth),...Object.keys(monthlyResults)])].sort().map(month=>{
   const monthData=monthlyResults[month];
   const results=monthData ? {rankings:adaptMonthlyRankings(monthData.rankings),traffic:monthData.traffic,resultLayout:'monthly'} : {};
   return {projectId:'moscow',month,status:'in_progress',intro:monthData?.intro || [],conclusions:[],...results,
-   works:adaptWorks(month==='2026-11'?N.works:monthData?.works||[])};
+   works:adaptWorks(worksByMonth[month]?.works||monthData?.works||[])};
  });
- window.REPORT_DATA={project:{id:'moscow',name:'Кругозор',website:'https://moscow.krugozor-clinic.ru/',currentMonth:Object.keys(monthlyResults).sort().at(-1)||'2026-10'},reports:[
+ window.REPORT_DATA={project:{id:'moscow',name:'Кругозор',website:'https://moscow.krugozor-clinic.ru/',currentMonth:monthlyReports.at(-1)?.month||'2026-10'},reports:[
   {projectId:'moscow',month:'2026-09',intro:[],conclusions:[],works:[]},
   {projectId:'moscow',month:'2026-10',status:'in_progress',intro:[
    "В октябре продолжили развивать московский сайт клиники «Кругозор». **Опубликовали 9 новых материалов — 5 статей и 4 страницы услуг**, расширив информацию о заболеваниях глаз, диагностике и коррекции зрения. Также обновили структуру каталога и навигацию на главной странице, улучшили внутренние ссылки, поисковые заголовки и устранили ряд технических недочётов.",
