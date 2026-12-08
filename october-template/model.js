@@ -244,6 +244,7 @@
           if (evidence.type === 'link') check(!!safeHref(evidence.url), `${label}: небезопасное подтверждение.`);
           if (evidence.type === 'comparison' && (own(evidence,'beforeImage') || own(evidence,'afterImage'))) {
             check(!!safeImageHref(evidence.beforeImage) && !!safeImageHref(evidence.afterImage), `${label}: сравнение должно содержать два изображения внутри evidence.`);
+            check(['beforePreview','afterPreview'].every(key => !own(evidence,key) || !!safeImageHref(evidence[key])), `${label}: неверный адрес уменьшенной фотографии.`);
             check(['beforeAlt','afterAlt'].every(key => typeof evidence[key] === 'string' && evidence[key].trim()), `${label}: у снимков отсутствует описание.`);
           }
         }

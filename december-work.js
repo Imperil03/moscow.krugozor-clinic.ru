@@ -423,7 +423,8 @@ window.REPORT_DECEMBER_WORKS = {
               ]
             ],
             "mobileLayout": "figures"
-          }
+          },
+          "afterText": "При первом открытии статьи о пресбиопии в мобильном тесте браузер загрузил 2,19 МБ скриптов и 1,62 МБ изображений."
         },
         {
           "title": "Заголовки и переходы к услугам",
@@ -464,6 +465,19 @@ window.REPORT_DECEMBER_WORKS = {
         {
           "label": "Кератотопография в блоге",
           "url": "https://moscow.krugozor-clinic.ru/blog/keratotopografiya-glaza-rasshifrovka/"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "text-comparison",
+          "title": "Вес портрета Наталии Игнатовой уменьшился в 162 раза",
+          "before": "Самая тяжёлая из восьми фотографий. PNG — 16,60 МБ, 3466 × 5074 пикселя.",
+          "after": "Крупная версия для сайта. WebP — 102,38 КБ, 1024 × 1499 пикселей.",
+          "beforeImage": "evidence/december-2026/client/ignatova-3466-6ff99ac05f.png",
+          "beforePreview": "evidence/december-2026/client/ignatova-preview-82c1e93713.webp",
+          "afterImage": "evidence/december-2026/client/ignatova-1024-018d4fae23.webp",
+          "beforeAlt": "Исходный портрет офтальмолога Наталии Игнатовой",
+          "afterAlt": "Тот же портрет Наталии Игнатовой после оптимизации"
         }
       ]
     }
