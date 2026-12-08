@@ -287,8 +287,8 @@ window.REPORT_DECEMBER_WORKS = {
           "title": "Как выглядел каталог оборудования до и после обновления",
           "before": "В слайдере рядом видны два прибора. Карточки начинаются с модели и технического описания.",
           "after": "В одном ряду видны три прибора. Под фотографией указаны назначение прибора и ссылки на исследования.",
-          "beforeImage": "evidence/december-2026/equipment-before.jpg",
-          "afterImage": "evidence/december-2026/equipment-after.jpg",
+          "beforeImage": "evidence/december-2026/equipment-before-full.jpg",
+          "afterImage": "evidence/december-2026/equipment-after-full.jpg",
           "beforeAlt": "Щелевая лампа и фундус-камера в слайдере прежнего каталога",
           "afterAlt": "Обновлённый каталог с фотографиями трёх приборов, описаниями для пациентов и ссылками на услуги",
           "links": [
@@ -300,7 +300,9 @@ window.REPORT_DECEMBER_WORKS = {
               "label": "Новая страница целиком",
               "url": "evidence/december-2026/equipment-after-full.jpg"
             }
-          ]
+          ],
+          "beforePreview": "evidence/december-2026/equipment-before.jpg",
+          "afterPreview": "evidence/december-2026/equipment-after.jpg"
         }
       ]
     },

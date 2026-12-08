@@ -381,16 +381,28 @@
     const content = emphasize ? strongHTML : esc;
     return `<div class="table-scroll" role="region" aria-label="${esc(item.label)}"${isUrlMap ? '' : ' tabindex="0"'}><table class="evidence-table${isUrlMap ? ' evidence-url-map' : ''}${mobileClass}" role="table"><thead role="rowgroup"><tr role="row">${item.columns.map(c => `<th scope="col" role="columnheader">${content(c)}</th>`).join('')}</tr></thead><tbody role="rowgroup">${item.rows.map(row => `<tr role="row">${item.columns.map((column,i) => `<td data-label="${esc(column)}" role="cell">${isUrlMap && i > 0 ? content(row[i]).replaceAll('/','/<wbr>').replaceAll('-','-<wbr>') : content(row[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
+  function screenshotHTML({ url, preview, alt, caption, label, standalone = false }) {
+    const attributes = label ? ` aria-label="${esc(label)}"` : '';
+    const captionHTML = caption ? `<figcaption>${esc(caption)}</figcaption>` : '';
+    return `<figure class="${standalone ? 'evidence-block ' : ''}comparison-screenshot"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${attributes}><img src="${esc(M.safeImageHref(preview) || url)}" alt="${esc(alt)}" loading="eager" decoding="async"></a>${captionHTML}</figure>`;
+  }
   function evidenceHTML(item) {
-    if (item.type === 'image' && M.safeImageHref(item.url)) return `<figure class="evidence-block comparison-screenshot"><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(item.url)}" alt="${esc(item.alt || item.label)}" loading="eager" decoding="async"></a>${item.caption ? `<figcaption>${esc(item.caption)}</figcaption>` : ''}</figure>`;
+    if (item.type === 'image' && M.safeImageHref(item.url)) {
+      return screenshotHTML({ url: item.url, alt: item.alt || item.label, caption: item.caption, standalone: true });
+    }
     if (item.type === 'link') return `<p class="detail-resource">${linkHTML(item)}</p>`;
     let body = '';
     const hasImages = item.type === 'comparison' && M.safeImageHref(item.beforeImage) && M.safeImageHref(item.afterImage);
     if (item.type === 'comparison') {
       const sideHTML = (side,label) => {
-        const full = item[side + 'Image'];
-        const preview = M.safeImageHref(item[side + 'Preview']) || full;
-        return `<div><h4>${label}</h4>${item[side] ? `<p>${esc(item[side])}</p>` : ''}${hasImages ? `<figure class="comparison-screenshot"><a href="${esc(full)}" target="_blank" rel="noopener noreferrer" aria-label="${label}: открыть снимок в полном размере"><img src="${esc(preview)}" alt="${esc(item[side + 'Alt'])}" loading="eager" decoding="async"></a><figcaption>Нажмите на снимок, чтобы открыть его в полном размере.</figcaption></figure>` : ''}</div>`;
+        const screenshot = hasImages ? screenshotHTML({
+          url: item[side + 'Image'],
+          preview: item[side + 'Preview'],
+          alt: item[side + 'Alt'],
+          caption: 'Нажмите на снимок, чтобы открыть его в полном размере.',
+          label: `${label}: открыть снимок в полном размере`,
+        }) : '';
+        return `<div><h4>${label}</h4>${item[side] ? `<p>${esc(item[side])}</p>` : ''}${screenshot}</div>`;
       };
       body = `<div class="comparison-grid${hasImages ? ' has-images' : ''}">${sideHTML('before','Было')}${sideHTML('after','Стало')}</div>`;
     }
