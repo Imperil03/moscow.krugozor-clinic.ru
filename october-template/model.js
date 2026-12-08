@@ -240,8 +240,12 @@
           for (const link of section.links || []) check(!!safeHref(link.url), `${label}: небезопасная ссылка.`);
         }
         for (const evidence of work.evidence || []) {
-          check(['link','comparison','table'].includes(evidence.type), `${label}: неизвестное подтверждение.`);
+          check(['link','comparison','table','image'].includes(evidence.type), `${label}: неизвестное подтверждение.`);
           if (evidence.type === 'link') check(!!safeHref(evidence.url), `${label}: небезопасное подтверждение.`);
+          if (evidence.type === 'image') {
+            check(!!safeImageHref(evidence.url), `${label}: неверный адрес снимка.`);
+            check(typeof evidence.alt === 'string' && evidence.alt.trim(), `${label}: у снимка отсутствует описание.`);
+          }
           if (evidence.type === 'comparison' && (own(evidence,'beforeImage') || own(evidence,'afterImage'))) {
             check(!!safeImageHref(evidence.beforeImage) && !!safeImageHref(evidence.afterImage), `${label}: сравнение должно содержать два изображения внутри evidence.`);
             check(['beforePreview','afterPreview'].every(key => !own(evidence,key) || !!safeImageHref(evidence[key])), `${label}: неверный адрес уменьшенной фотографии.`);

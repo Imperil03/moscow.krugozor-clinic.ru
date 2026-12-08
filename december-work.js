@@ -518,6 +518,20 @@ window.REPORT_DECEMBER_WORKS = {
           "beforeAlt": "Карточка клиники на Дегунинской до публикации страницы филиала",
           "afterImage": "evidence/december-2026/client/branches-home-after-20261208.jpg",
           "afterAlt": "Та же карточка со ссылкой «Подробнее о клинике» после публикации"
+        },
+        {
+          "type": "image",
+          "title": "Первый экран клиники на Дегунинской",
+          "url": "evidence/december-2026/client/branch-deguninskaya-first-screen.jpg",
+          "caption": "Первый экран клиники на Дегунинской",
+          "alt": "Страница клиники на Дегунинской с адресом, кнопкой записи и фотографией входа"
+        },
+        {
+          "type": "image",
+          "title": "Первый экран клиники на Люсиновской",
+          "url": "evidence/december-2026/client/branch-lyusinovskaya-first-screen.jpg",
+          "caption": "Первый экран клиники на Люсиновской",
+          "alt": "Страница клиники на Люсиновской с адресом, кнопкой записи и фотографией входа"
         }
       ]
     }
