@@ -58,7 +58,7 @@ window.REPORT_DECEMBER_WORKS = {
           }
         }
       ],
-      "detailLayout": "summary-result"
+      "detailLayout": "result"
     },
     {
       "id": "december-blog",
@@ -153,7 +153,7 @@ window.REPORT_DECEMBER_WORKS = {
           "url": "https://moscow.krugozor-clinic.ru/blog/chem-keratokonus-otlichaetsya-ot-astigmatizma/"
         }
       ],
-      "detailLayout": "summary-result"
+      "detailLayout": "result"
     },
     {
       "id": "december-service-texts",
@@ -220,7 +220,7 @@ window.REPORT_DECEMBER_WORKS = {
           "url": "https://moscow.krugozor-clinic.ru/uslugi/bifokalnye-myagkie-kontaktnye-linzy/"
         }
       ],
-      "detailLayout": "summary-result"
+      "detailLayout": "result"
     },
     {
       "id": "december-service-rewrites",
@@ -278,7 +278,7 @@ window.REPORT_DECEMBER_WORKS = {
           "url": "https://moscow.krugozor-clinic.ru/uslugi/kompleksnaya-diagnostika-zreniya/"
         }
       ],
-      "detailLayout": "summary-result"
+      "detailLayout": "result"
     },
     {
       "id": "december-equipment",
@@ -349,13 +349,13 @@ window.REPORT_DECEMBER_WORKS = {
           "afterPreview": "evidence/december-2026/equipment-after.jpg"
         }
       ],
-      "detailLayout": "summary-result"
+      "detailLayout": "result"
     },
     {
       "id": "december-blog-navigation",
       "group": "site",
       "title": "Добавили тематическую навигацию в блог",
-      "detailLayout": "summary-result",
+      "detailLayout": "result",
       "summary": "Разделили статьи блога по основным медицинским направлениям. Это позволило систематизировать информационное содержание сайта и упростить поиск необходимых материалов.",
       "why": null,
       "result": "Добавили шесть тематических категорий с возможностью переключения между ними.",
@@ -447,7 +447,7 @@ window.REPORT_DECEMBER_WORKS = {
           ]
         }
       ],
-      "detailLayout": "summary-result"
+      "detailLayout": "result"
     },
     {
       "id": "december-audit-fixes",
@@ -568,13 +568,13 @@ window.REPORT_DECEMBER_WORKS = {
           "afterAlt": "Тот же портрет Наталии Игнатовой после оптимизации"
         }
       ],
-      "detailLayout": "summary-result"
+      "detailLayout": "result"
     },
     {
       "id": "december-clinic-branches",
       "group": "site",
       "title": "Создали отдельные страницы московских филиалов клиники",
-      "detailLayout": "summary-result",
+      "detailLayout": "result",
       "summary": "Создали самостоятельные страницы клиник на Дегунинской и Люсиновской для развития продвижения по локальным поисковым запросам — с привязкой к районам Москвы, улицам и ближайшим станциям метро.",
       "why": null,
       "result": "Опубликовали две страницы филиалов с информацией о специалистах, услугах, стоимости, местоположении и маршрутах проезда. Добавили переходы к ним из других разделов сайта.",

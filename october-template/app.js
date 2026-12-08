@@ -430,7 +430,8 @@
     const sections = (work.sections || []).map(sectionHTML).join('');
     const brief = work.detailLayout === 'summary-result';
     const intro = brief ? `<section class="detail-section"><h3>Краткое описание</h3>${detailParagraphsHTML(work.summary)}</section>` : '';
-    $('detail-body').innerHTML = `${intro}<section class="actual-result"><h3>${brief ? 'Результат' : 'Что сделали'}</h3>${detailParagraphsHTML(work.result)}${work.resultBullets?.length ? `<ul class="result-bullets">${work.resultBullets.map(b => `<li>${strongHTML(b)}</li>`).join('')}</ul>` : ''}${sections}${(work.evidence || []).map(evidenceHTML).join('')}</section>`;
+    const resultHeading = brief || work.detailLayout === 'result' ? 'Результат' : 'Что сделали';
+    $('detail-body').innerHTML = `${intro}<section class="actual-result"><h3>${resultHeading}</h3>${detailParagraphsHTML(work.result)}${work.resultBullets?.length ? `<ul class="result-bullets">${work.resultBullets.map(b => `<li>${strongHTML(b)}</li>`).join('')}</ul>` : ''}${sections}${(work.evidence || []).map(evidenceHTML).join('')}</section>`;
     if (!dialog.open) { dialog.showModal(); document.body.classList.add('dialog-open'); }
     $('detail-body').scrollTop = 0; $('close-detail').focus({preventScroll:true}); currentDetail = key;
   }
