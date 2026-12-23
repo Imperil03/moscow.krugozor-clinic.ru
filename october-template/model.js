@@ -85,9 +85,12 @@
         const initial = startMap.get(id);
         const initialMatches = initial && normalize(initial.query) === normalize(display.query) && sameSettings(start,after,engine);
         const startObservation = observation(start,initialMatches ? initial : null,engine);
+        // A result beyond a revised baseline's search depth does not establish a move.
+        const outsideBaseline = beforeObservation.revisedFrom && previous === null &&
+          (afterObservation.value === null || afterObservation.value > beforeObservation.depth);
         row[engine] = {start:startObservation.value, before:previous, after:afterObservation.value,
           observations:{start:startObservation,before:beforeObservation,after:afterObservation},
-          change:rankChange(previous, afterObservation.value, matches[engine], isNew)};
+          change:rankChange(previous, afterObservation.value, matches[engine] && !outsideBaseline, isNew)};
       }
       return row;
     });

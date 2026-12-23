@@ -112,10 +112,20 @@
   function engineKpisHTML() {
     return `<div class="engine-kpi-grid">${M.ENGINES.map(engine => `<section class="engine-kpi-card surface engine-${engine}" aria-labelledby="kpi-heading-${engine}"><h3 class="searcher-name" id="kpi-heading-${engine}">${engine === 'yandex' ? 'Яндекс' : 'Google'}</h3><div class="engine-kpi-metrics">${[10,3].map(top => kpiHTML(engine,top)).join('')}</div></section>`).join('')}</div>`;
   }
-  function rankSummaryHTML(selectionSize) {
-    return report.resultLayout === 'monthly' ? visibilityHTML(selectionSize) : engineKpisHTML() + rankCharts();
+  function rankSummaryHTML(selectionSize, rows) {
+    return report.resultLayout === 'monthly' ? visibilityHTML(selectionSize, rows) : engineKpisHTML() + rankCharts();
   }
-  function visibilityHTML(selectionSize) {
+  function revisionNote(rows, engine) {
+    const count = rows.filter(row => {
+      const before = row[engine].observations.before;
+      return before.revisedFrom <= 3 && before.status === 'not_found' && before.depth === 10;
+    }).length;
+    if (!count) return '';
+    const date = new Intl.DateTimeFormat('ru-RU', {day:'numeric',month:'long'}).format(new Date(snapshotDate(view.before,engine) + 'T12:00:00Z'));
+    const label = ['','одному запросу','двум запросам','трём запросам'][count] || (count + ' запросам');
+    return `<small class="visibility-revision">По ${label} за ${date} учтён результат вне топ-10. В другом замере ${count === 1 ? 'этот запрос вошёл' : 'эти запросы вошли'} в топ-3.</small>`;
+  }
+  function visibilityHTML(selectionSize, rows) {
     const stats = view.stats;
     const total = stats.yandex.total;
     let caption = total ? 'Показаны текущие позиции. Для сравнения за оба месяца пока недостаточно данных.' : 'Нет запросов для сравнения.';
@@ -134,7 +144,7 @@
         const share = total ? `<span class="visibility-share">${number(after / total * 100)}%</span>` : '';
         return `<tr><th scope="row">Топ-${top}</th><td class="visibility-before">${before === null ? '—' : number(before)}</td><td class="visibility-current"><strong>${total ? number(after) : '—'}</strong>${share}</td><td class="visibility-change ${mood}">${change === null ? '—' : sign + number(Math.abs(change))}</td></tr>`;
       }).join('');
-      return `<section class="visibility-engine visibility-${engine}" aria-labelledby="visibility-${engine}"><h4 id="visibility-${engine}">${name}</h4><table class="visibility-metrics"><thead><tr><th scope="col"><span class="sr-only">Позиции</span></th><th scope="col">Было</th><th scope="col">Стало</th><th scope="col">Разница</th></tr></thead><tbody>${metrics}</tbody></table></section>`;
+      return `<section class="visibility-engine visibility-${engine}" aria-labelledby="visibility-${engine}"><h4 id="visibility-${engine}">${name}</h4><table class="visibility-metrics"><thead><tr><th scope="col"><span class="sr-only">Позиции</span></th><th scope="col">Было</th><th scope="col">Стало</th><th scope="col">Разница</th></tr></thead><tbody>${metrics}</tbody></table>${revisionNote(rows,engine)}</section>`;
     }).join('');
     const message = caption ? `<p>${esc(caption)}</p>` : '';
     return `<section class="visibility-summary surface" aria-labelledby="visibility-heading"><div class="visibility-heading"><h3 id="visibility-heading">Запросы в топе</h3>${message}</div><div class="visibility-engines">${engines}</div></section>`;
@@ -355,7 +365,7 @@
     }
     if (!archive) {
       view.stats = M.statsForRows(summary.rows,{comparable:summary.comparable});
-      $('ranking-summary').innerHTML = rankSummaryHTML(filtered.length);
+      $('ranking-summary').innerHTML = rankSummaryHTML(filtered.length, summary.rows);
     }
     for (const engine of M.ENGINES) for (const column of positionColumns[engine]) {
       const element = $(`rank-share-${engine}-${column.key}`);
