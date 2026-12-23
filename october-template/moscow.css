@@ -13,6 +13,9 @@
 .monthly-results .results-heading h2:last-child{margin-bottom:0}
 .monthly-results .search-visits{--visits-line:#137973;--visits-forecast:#704bb0;min-width:0;padding:26px 30px 18px;margin-bottom:26px}
 .visits-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.visits-heading:has(.traffic-choice){flex-wrap:wrap}
+.visits-heading .traffic-choice{flex:0 1 265px;width:100%;min-width:0;max-width:100%}
+.visits-heading .traffic-choice select{width:100%;min-width:0}
 .visits-heading h3{font-size:22px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px}
 .visits-period,.visits-estimate p{color:var(--muted);font-size:14px;margin:0 0 5px}
 .visits-metric{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;line-height:1.2;font-variant-numeric:tabular-nums}

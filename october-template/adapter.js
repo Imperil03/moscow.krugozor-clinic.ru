@@ -43,7 +43,7 @@
    ])),
    rows:reportRows.map(row=>rowAtDate(row,index))
   });
-  return {start:slice(0),before:slice(1),after:slice(2),cohorts:rankings.cohorts,defaultCohort:rankings.defaultCohort};
+  return {start:slice(0),before:slice(1),after:slice(2),cohorts:rankings.cohorts,defaultCohort:rankings.defaultCohort,showMissing:rankings.showMissing};
  }
  const worksByMonth={'2026-11':N,'2026-12':window.REPORT_DECEMBER_WORKS};
  const monthlyReports=[...new Set([...Object.keys(worksByMonth),...Object.keys(monthlyResults)])].sort().map(month=>{

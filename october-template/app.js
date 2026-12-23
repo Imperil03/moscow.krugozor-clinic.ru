@@ -192,10 +192,18 @@
     const dots = weeks.map((week,i) => `<g class="weekly-mark${weekHasForecast(week,traffic) ? ' is-forecast' : ''}${i === last ? ' is-current' : ''}" tabindex="${i === last ? 0 : -1}" data-visit-week="${i}" aria-label="${esc(weekLabel(week,traffic))}"><circle class="weekly-hit" cx="${x(i)}" cy="${y(week.visits)}" r="11"/><circle class="weekly-dot" cx="${x(i)}" cy="${y(week.visits)}" r="3.5"/></g>`).join('');
     const stride = Math.max(1,Math.ceil(last/(variant === 'mobile' ? 4 : 6)));
     const labels = weeks.map((week,i) => i === last || i % stride === 0 && last-i >= stride/2 ? `<text x="${x(i)}" y="${height-10}" text-anchor="${i === 0 ? 'start' : i === last ? 'end' : 'middle'}">${dateLabel(i === last ? week.to : week.from).slice(0,5)}</text>` : '').join('');
-    return `<svg class="weekly-chart weekly-chart-${variant}" viewBox="0 0 ${width} ${height}" role="group" aria-label="Визиты из поиска по неделям">${grid}${area}${projected}${labels}${dots}</svg>`;
+    return `<svg class="weekly-chart weekly-chart-${variant}" viewBox="0 0 ${width} ${height}" role="group" aria-label="${esc(traffic.weeklyLabel || 'Визиты из поиска по неделям')}">${grid}${area}${projected}${labels}${dots}</svg>`;
   }
-  function trafficHTML(traffic) {
-    if (!traffic?.weekly?.length) return '';
+  function trafficHTML(source, channel = source?.defaultChannel || 'all') {
+    if (!source?.weekly?.length) return '';
+    const channelNames = {yandex:'Яндекс',google:'Google',all:'Все поисковые системы'};
+    const selected = source.channels?.[channel];
+    const traffic = selected ? {...source, ...selected} : source;
+    const title = selected ? (channel === 'yandex' ? 'Визиты из Яндекса' : 'Визиты из Google') : 'Поисковый трафик';
+    const weeklyLabel = selected ? title + ' по неделям' : 'Визиты из поиска по неделям';
+    const options = source.channels ? Object.entries(channelNames).filter(([key]) => key === 'all' || source.channels[key])
+      .map(([key, label]) => `<option value="${key}"${key === channel ? ' selected' : ''}>${label}</option>`).join('') : '';
+    const choice = options ? `<div class="filter-field traffic-choice"><label for="traffic-channel">Источник трафика</label><div class="select-wrap"><select id="traffic-channel">${options}</select>${icon('chevron')}</div></div>` : '';
     const {visits,previousVisits,forecastPeriod,period,comparisonPeriod,weekly} = traffic;
     const change = previousVisits ? Math.round((visits-previousVisits)/previousVisits*1000)/10 : null;
     const delta = Number.isFinite(change) && change !== 0 ? `<span class="visits-change ${change > 0 ? 'positive' : 'negative'}">${change > 0 ? '+' : '−'}${number(Math.abs(change))}%</span>` : '';
@@ -204,11 +212,13 @@
     const estimate = forecastPeriod ? `<div class="visits-estimate"><p>${periodLabel(lastWeek)} · прогноз</p><strong>${number(lastWeek.visits)}</strong><span>визитов</span></div>` : '';
     const range = periodLabel({from:weekly[0].from,to:lastWeek.to});
     const forecastKey = forecastPeriod ? `<span><i class="forecast-key"></i>Прогноз на ${periodLabel(forecastPeriod)}</span>` : '';
-    return `<section class="surface search-visits" aria-labelledby="search-visits-heading"><div class="visits-heading"><div><h3 id="search-visits-heading">Поисковый трафик</h3><p class="visits-period">${comparisonPeriod ? `${periodLabel(comparisonPeriod)} и ` : ''}${periodLabel(period)}</p><div class="visits-metric">${previous}<strong>${number(visits)}</strong>${delta}</div></div>${estimate}</div><figure class="weekly-figure"><div class="weekly-figure-heading"><figcaption>Визиты из поиска по неделям <span class="weekly-period">${range}</span></figcaption><div class="weekly-legend"><span><i></i>Факт</span>${forecastKey}</div></div>${weeklyTrafficChart(traffic,'desktop',1000,236)}${weeklyTrafficChart(traffic,'mobile',320,196)}<p id="visits-readout" class="weekly-readout" aria-live="polite">${weekLabel(lastWeek,traffic)}</p></figure></section>`;
+    const chart = {...traffic,weeklyLabel};
+    return `<section class="surface search-visits" aria-labelledby="search-visits-heading"><div class="visits-heading"><div><h3 id="search-visits-heading">${title}</h3><p class="visits-period">${comparisonPeriod ? `${periodLabel(comparisonPeriod)} и ` : ''}${periodLabel(period)}</p><div class="visits-metric">${previous}<strong>${number(visits)}</strong>${delta}</div></div>${choice}${estimate}</div><figure class="weekly-figure"><div class="weekly-figure-heading"><figcaption>${weeklyLabel} <span class="weekly-period">${range}</span></figcaption><div class="weekly-legend"><span><i></i>Факт</span>${forecastKey}</div></div>${weeklyTrafficChart(chart,'desktop',1000,236)}${weeklyTrafficChart(chart,'mobile',320,196)}<p id="visits-readout" class="weekly-readout" aria-live="polite">${weekLabel(lastWeek,traffic)}</p></figure></section>`;
   }
   function rankCell(value, archive = false, observation = {}) {
     if (observation.status === 'error') return '<span class="rank-missing rank-error" title="Проверка не завершилась. Это не потеря позиции.">Ошибка замера</span>';
     if (archive && (value === undefined || value === null || value === '')) return '<span class="rank-missing">Нет замера</span>';
+    if (value === undefined && report.rankings?.showMissing) return '<span class="rank-value rank-missing" data-rank-status="missing" aria-label="Нет замера" title="Нет замера">—</span>';
     if (value === undefined) return '<span class="rank-value rank-missing" data-rank-status="missing" aria-label="Нет замера; условное обозначение 101" title="Нет замера; 101 — условное обозначение">101</span>';
     if (value === null) {
       const label = observation.depth ? `Сайт не найден в первых ${observation.depth} результатах` : 'Сайт не найден в результатах проверки';
@@ -241,6 +251,11 @@
   function summaryPopulation(rows) {
     if (report.resultLayout === 'monthly' && view) return M.monthlyComparisonPopulation(rows,view.metaMatch);
     return {rows, comparable:state.filters.cohort !== 'new'};
+  }
+  function tablePopulation(rows) {
+    if (!report.rankings?.showMissing) return rows;
+    return rows.filter(row => M.ENGINES.every(engine => ['start','before','after'].every(role =>
+      ['found','not_found'].includes(row[engine].observations[role].status))));
   }
   function cohortOptionsHTML(options) {
     const sections = new Map();
@@ -279,7 +294,7 @@
     positionColumns = Object.fromEntries(M.ENGINES.map(engine => [engine, archive ? archive.dates[engine].map((d,i,dates) => ({...d,key:i,role:i === dates.length - 1 ? 'after' : i === 0 ? 'start' : 'before'})) :
       ['start','before','after'].filter(role => view[role] && (role !== 'start' || snapshotDate(view.start,engine) !== snapshotDate(view.after,engine))).map(role => ({key:role,role,date:snapshotDate(view[role],engine)}))]));
     const counts = Object.fromEntries(M.ENGINES.map(e => [e,positionColumns[e].length]));
-    const selected = summaryPopulation(M.filterRows(rows,state.filters,report.rankings?.cohorts)).rows;
+    const selected = tablePopulation(summaryPopulation(M.filterRows(rows,state.filters,report.rankings?.cohorts)).rows);
     const heading = engine => positionColumns[engine].map((column,i) => {
       const share = filteredShare(selected,engine,column.key,!!archive);
       const shareId = `rank-share-${engine}-${column.key}`;
@@ -314,15 +329,20 @@
     }
     const visible = filtered.slice(0,state.limit);
     const cohort = report.rankings?.cohorts?.find(item => item.id === state.filters.cohort);
+    const summary = summaryPopulation(filtered);
+    const shares = tablePopulation(summary.rows);
     const hint = $('cohort-note');
     if (hint) {
-      const note = cohort?.note || '';
+      let note = cohort?.note || '';
+      if (report.rankings?.showMissing && filtered.length) {
+        note += shares.length ? ` Запросов с замерами на все три даты — ${number(shares.length)} из ${number(filtered.length)}.`
+          : 'Для сравнения за три даты недостаточно замеров.';
+      }
       hint.textContent = note;
       hint.hidden = !note;
       if (note) $('cohort-filter').setAttribute('aria-describedby',hint.id);
       else $('cohort-filter').removeAttribute('aria-describedby');
     }
-    const summary = summaryPopulation(filtered);
     if (!archive) {
       view.stats = M.statsForRows(summary.rows,{comparable:summary.comparable});
       $('ranking-summary').innerHTML = rankSummaryHTML(filtered.length);
@@ -330,7 +350,7 @@
     for (const engine of M.ENGINES) for (const column of positionColumns[engine]) {
       const element = $(`rank-share-${engine}-${column.key}`);
       if (!element) continue;
-      const share = filteredShare(summary.rows,engine,column.key,!!archive);
+      const share = filteredShare(shares,engine,column.key,!!archive);
       element.textContent = topShareText(share);
       element.title = topShareLabel(share);
       element.setAttribute('aria-label',topShareLabel(share));
@@ -477,6 +497,11 @@
   });
   document.addEventListener('input',event => { if (event.target.id === 'query-search') { state.filters.search = event.target.value; state.limit = 25; renderQueries(); } });
   document.addEventListener('change',event => {
+    if (event.target.id === 'traffic-channel') {
+      event.target.closest('.search-visits').outerHTML = trafficHTML(report.traffic, event.target.value);
+      $('traffic-channel').focus({preventScroll:true});
+      return;
+    }
     if (event.target.id === 'direction-filter') state.filters.direction = event.target.value;
     else if (event.target.id === 'trend-filter') state.filters.trend = event.target.value;
     else if (event.target.id === 'cohort-filter') state.filters.cohort = event.target.value; else return;
