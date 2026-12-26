@@ -31,7 +31,8 @@
    const result={id,query,direction,observations:{}};
    for(const [engine,values] of Object.entries({yandex,google})) {
     const observation=rankings.observations[id][engine][index];
-    result.observations[engine]=observation;
+    const from=index===2 && rankings.periodStart?.[engine];
+    result.observations[engine]=from ? {checkedAt:from,...observation} : observation;
     if(observation.status==='found' || observation.status==='not_found') result[engine]=values[index];
    }
    return result;
@@ -39,7 +40,7 @@
   const slice=index=>({
    date:dates.yandex[index], region:context.region, device:context.device, sourceKey:'report',
    engines:Object.fromEntries(['yandex','google'].map((engine, searcher)=>[
-    engine,{...context,searcher,checkedAt:dates[engine][index]}
+    engine,{...context,searcher,checkedAt:dates[engine][index],periodStart:index===2 ? rankings.periodStart?.[engine] : undefined}
    ])),
    rows:reportRows.map(row=>rowAtDate(row,index))
   });

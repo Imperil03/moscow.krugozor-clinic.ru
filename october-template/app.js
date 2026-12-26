@@ -10,6 +10,13 @@
   const number = value => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1}).format(value);
   const dateLabel = value => value ? new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(value + 'T12:00:00Z')) : '';
   const snapshotDate = (snapshot, engine) => snapshot?.engines?.[engine]?.checkedAt || snapshot?.date;
+  function rankDateLabel(end, start, short = false) {
+    const last = short ? dateLabel(end).slice(0,5) : dateLabel(end);
+    if (!start || start === end) return last;
+    const sameMonth = start.slice(0,7) === end.slice(0,7);
+    const first = dateLabel(start).slice(0, sameMonth ? 2 : (short || start.slice(0,4) === end.slice(0,4)) ? 5 : 10);
+    return first + '–' + last;
+  }
   const icon = (name, cls = '') => `<svg class="${cls}" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24">${{
     arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>', chevron:'<path d="m9 5 7 7-7 7"/>',
     download:'<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>',
@@ -112,20 +119,10 @@
   function engineKpisHTML() {
     return `<div class="engine-kpi-grid">${M.ENGINES.map(engine => `<section class="engine-kpi-card surface engine-${engine}" aria-labelledby="kpi-heading-${engine}"><h3 class="searcher-name" id="kpi-heading-${engine}">${engine === 'yandex' ? 'Яндекс' : 'Google'}</h3><div class="engine-kpi-metrics">${[10,3].map(top => kpiHTML(engine,top)).join('')}</div></section>`).join('')}</div>`;
   }
-  function rankSummaryHTML(selectionSize, rows) {
-    return report.resultLayout === 'monthly' ? visibilityHTML(selectionSize, rows) : engineKpisHTML() + rankCharts();
+  function rankSummaryHTML(selectionSize) {
+    return report.resultLayout === 'monthly' ? visibilityHTML(selectionSize) : engineKpisHTML() + rankCharts();
   }
-  function revisionNote(rows, engine) {
-    const count = rows.filter(row => {
-      const before = row[engine].observations.before;
-      return before.revisedFrom <= 3 && before.status === 'not_found' && before.depth === 10;
-    }).length;
-    if (!count) return '';
-    const date = new Intl.DateTimeFormat('ru-RU', {day:'numeric',month:'long'}).format(new Date(snapshotDate(view.before,engine) + 'T12:00:00Z'));
-    const label = ['','одному запросу','двум запросам','трём запросам'][count] || (count + ' запросам');
-    return `<small class="visibility-revision">По ${label} за ${date} учтён результат вне топ-10. В другом замере ${count === 1 ? 'этот запрос вошёл' : 'эти запросы вошли'} в топ-3.</small>`;
-  }
-  function visibilityHTML(selectionSize, rows) {
+  function visibilityHTML(selectionSize) {
     const stats = view.stats;
     const total = stats.yandex.total;
     let caption = total ? 'Показаны текущие позиции. Для сравнения за оба месяца пока недостаточно данных.' : 'Нет запросов для сравнения.';
@@ -144,7 +141,7 @@
         const share = total ? `<span class="visibility-share">${number(after / total * 100)}%</span>` : '';
         return `<tr><th scope="row">Топ-${top}</th><td class="visibility-before">${before === null ? '—' : number(before)}</td><td class="visibility-current"><strong>${total ? number(after) : '—'}</strong>${share}</td><td class="visibility-change ${mood}">${change === null ? '—' : sign + number(Math.abs(change))}</td></tr>`;
       }).join('');
-      return `<section class="visibility-engine visibility-${engine}" aria-labelledby="visibility-${engine}"><h4 id="visibility-${engine}">${name}</h4><table class="visibility-metrics"><thead><tr><th scope="col"><span class="sr-only">Позиции</span></th><th scope="col">Было</th><th scope="col">Стало</th><th scope="col">Разница</th></tr></thead><tbody>${metrics}</tbody></table>${revisionNote(rows,engine)}</section>`;
+      return `<section class="visibility-engine visibility-${engine}" aria-labelledby="visibility-${engine}"><h4 id="visibility-${engine}">${name}</h4><table class="visibility-metrics"><thead><tr><th scope="col"><span class="sr-only">Позиции</span></th><th scope="col">Было</th><th scope="col">Стало</th><th scope="col">Разница</th></tr></thead><tbody>${metrics}</tbody></table></section>`;
     }).join('');
     const message = caption ? `<p>${esc(caption)}</p>` : '';
     return `<section class="visibility-summary surface" aria-labelledby="visibility-heading"><div class="visibility-heading"><h3 id="visibility-heading">Запросы в топе</h3>${message}</div><div class="visibility-engines">${engines}</div></section>`;
@@ -306,7 +303,7 @@
       if (selected) header.setAttribute('aria-sort',state.rankDescending ? 'descending' : 'ascending');
       else header.removeAttribute('aria-sort');
       const order = selected && !state.rankDescending ? 'по убыванию' : 'по возрастанию';
-      const label = `${engine === 'yandex' ? 'Яндекс' : 'Google'}, ${dateLabel(snapshotDate(view.after,engine))}. Сортировать ${order}`;
+      const label = `${engine === 'yandex' ? 'Яндекс' : 'Google'}, ${rankDateLabel(snapshotDate(view.after,engine), view.after.engines?.[engine]?.periodStart)}. Сортировать ${order}`;
       button.setAttribute('aria-label',label);
       button.title = label;
     }
@@ -323,11 +320,13 @@
       const share = filteredShare(selected,engine,column.key,!!archive);
       const shareId = `rank-share-${engine}-${column.key}`;
       const metric = `<span class="rank-header-share"><span class="rank-header-range" aria-hidden="true">1–10</span><span id="${shareId}" class="rank-header-percent" aria-label="${topShareLabel(share)}" title="${topShareLabel(share)}">${topShareText(share)}</span></span>`;
-      const date = `<time datetime="${column.date}" aria-label="${dateLabel(column.date)}"><span class="rank-date-full">${dateLabel(column.date)}</span><span class="rank-date-short" aria-hidden="true">${dateLabel(column.date).slice(0,5)}</span></time>`;
+      const from = !archive && view[column.role]?.engines?.[engine]?.periodStart;
+      const fullDate = rankDateLabel(column.date, from);
+      const date = `<time datetime="${column.date}" aria-label="${fullDate}"${from ? ' class="rank-period"' : ''}><span class="rank-date-full">${fullDate}</span><span class="rank-date-short" aria-hidden="true">${rankDateLabel(column.date, from, true)}</span></time>`;
       const content = report.resultLayout === 'monthly' && column.role === 'after'
         ? `<button type="button" class="rank-sort-button" data-rank-sort="${engine}"><span class="rank-sort-date">${date}<span class="rank-sort-arrows" aria-hidden="true"></span></span>${metric}</button>`
         : date + metric;
-      return `<th id="rank-${engine}-${column.key}" scope="col" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}" aria-label="${dateLabel(column.date)}" aria-describedby="${shareId}">${content}</th>`;
+      return `<th id="rank-${engine}-${column.key}" scope="col" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}" aria-label="${fullDate}" aria-describedby="${shareId}">${content}</th>`;
     }).join('');
     const columns = M.ENGINES.map(engine => positionColumns[engine].map(() => `<col class="rank-col engine-${engine}">`).join('')).join('');
     const cohorts = report.rankings?.cohorts || [];
@@ -365,7 +364,7 @@
     }
     if (!archive) {
       view.stats = M.statsForRows(summary.rows,{comparable:summary.comparable});
-      $('ranking-summary').innerHTML = rankSummaryHTML(filtered.length, summary.rows);
+      $('ranking-summary').innerHTML = rankSummaryHTML(filtered.length);
     }
     for (const engine of M.ENGINES) for (const column of positionColumns[engine]) {
       const element = $(`rank-share-${engine}-${column.key}`);

@@ -54,8 +54,7 @@
 .monthly-results .visibility-summary{padding:24px 30px;margin-bottom:26px}
 .visibility-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin-bottom:20px}
 .visibility-heading h3{font-size:22px;line-height:1.35;letter-spacing:-.02em;margin:0}
-.visibility-heading p,.visibility-revision{margin:0;color:var(--muted);font-size:13px}
-.visibility-revision{display:block;margin-top:8px;line-height:1.5}
+.visibility-heading p{margin:0;color:var(--muted);font-size:13px}
 .visibility-engines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .visibility-engine+.visibility-engine{border-left:1px solid var(--line);padding-left:28px}
 .visibility-engine h4{font-size:17px;font-weight:650;line-height:1.35;margin:0 0 9px}
@@ -237,6 +236,21 @@
   gap: 3px;
 }
 .monthly-results .rank-sort-button:hover time { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width:601px) and (max-width:1260px) {
+  .rank-period .rank-date-full { display:none }
+  .rank-period .rank-date-short { display:inline }
+}
+@media (max-width:600px) {
+  .table-scroll[data-engine=google]:has(.rank-period) .query-col { width:auto }
+  .table-scroll[data-engine=google]:has(.rank-period) .rank-col { width:17% }
+  .table-scroll[data-engine=google]:has(.rank-period) .rank-col:last-child { width:22% }
+}
+@media (max-width:420px) {
+  .table-scroll[data-engine=google]:has(.rank-period) .rank-col { width:45px }
+  .table-scroll[data-engine=google]:has(.rank-period) .rank-col:last-child { width:71px }
+  .table-scroll[data-engine=google]:has(.rank-period) .rank-value { padding-inline:2px; white-space:nowrap }
+  .table-scroll[data-engine=google]:has(.rank-period) .query-name { padding-inline:6px }
+}
 .monthly-results .rank-sort-arrows { display: inline-grid; align-self: flex-end; gap: 2px; margin-bottom: .2em; }
 .monthly-results .rank-sort-arrows::before,
 .monthly-results .rank-sort-arrows::after {
